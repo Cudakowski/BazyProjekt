@@ -1,0 +1,30 @@
+-- ==========================================
+-- CZYSZCZENIE BAZY DANYCH (WIDOKI, TABELE, FUNKCJE)
+-- ==========================================
+
+-- 1. Usunięcie widoków raportowych
+DROP VIEW IF EXISTS widok_dochodowosc_sprzetu CASCADE;
+DROP VIEW IF EXISTS widok_klienci_ryzyka CASCADE;
+DROP VIEW IF EXISTS widok_sprzet_do_przegladu CASCADE;
+
+-- 2. Usunięcie tabel asocjacyjnych i zależnych (najpierw "dzieci")
+DROP TABLE IF EXISTS wypozyczenia_zestawow CASCADE;
+DROP TABLE IF EXISTS elementy_zestawu CASCADE;
+DROP TABLE IF EXISTS pozycje_wypozyczenia CASCADE;
+DROP TABLE IF EXISTS serwisy CASCADE;
+DROP TABLE IF EXISTS wypozyczenia CASCADE;
+
+-- 3. Usunięcie głównych encji
+DROP TABLE IF EXISTS zestawy_promocyjne CASCADE;
+DROP TABLE IF EXISTS sprzet CASCADE;
+DROP TABLE IF EXISTS klienci CASCADE;
+DROP TABLE IF EXISTS pracownicy CASCADE;
+
+-- 4. Usunięcie tabel słownikowych (na końcu "rodzice")
+DROP TABLE IF EXISTS stany_techniczne CASCADE;
+DROP TABLE IF EXISTS producenci CASCADE;
+DROP TABLE IF EXISTS kategorie_sprzetu CASCADE;
+
+-- 5. Usunięcie funkcji wyzwalaczy
+DROP FUNCTION IF EXISTS sprawdz_dostepnosc_sprzetu() CASCADE;
+DROP FUNCTION IF EXISTS oblicz_kare_za_przetrzymanie() CASCADE;

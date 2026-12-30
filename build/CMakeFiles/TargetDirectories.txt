@@ -1,0 +1,3 @@
+/home/wojciech/MojeRzeczy/Code/ProjektyStudia/BazyProjekt/build/CMakeFiles/WypozyczalniaSprzetu.dir
+/home/wojciech/MojeRzeczy/Code/ProjektyStudia/BazyProjekt/build/CMakeFiles/edit_cache.dir
+/home/wojciech/MojeRzeczy/Code/ProjektyStudia/BazyProjekt/build/CMakeFiles/rebuild_cache.dir

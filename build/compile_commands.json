@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/wojciech/MojeRzeczy/Code/ProjektyStudia/BazyProjekt/build",
+  "command": "/usr/bin/g++ -DWXUSINGDLL -D_FILE_OFFSET_BITS=64 -D__WXGTK3__ -D__WXGTK__ -I/home/wojciech/MojeRzeczy/Code/ProjektyStudia/BazyProjekt -isystem /usr/local/lib/wx/include/gtk3-unicode-3.3 -isystem /usr/local/include/wx-3.3 -g -std=gnu++17 -o CMakeFiles/WypozyczalniaSprzetu.dir/main.cpp.o -c /home/wojciech/MojeRzeczy/Code/ProjektyStudia/BazyProjekt/main.cpp",
+  "file": "/home/wojciech/MojeRzeczy/Code/ProjektyStudia/BazyProjekt/main.cpp",
+  "output": "CMakeFiles/WypozyczalniaSprzetu.dir/main.cpp.o"
+}
+]

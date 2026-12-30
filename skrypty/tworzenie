@@ -1,0 +1,124 @@
+-- ==========================================
+-- 1. TABELE SŁOWNIKOWE
+-- ==========================================
+
+CREATE TABLE kategorie_sprzetu (
+    id_kategorii SERIAL PRIMARY KEY,
+    nazwa_kategorii VARCHAR(50) NOT NULL UNIQUE,
+    opis TEXT
+);
+
+CREATE TABLE producenci (
+    id_producenta SERIAL PRIMARY KEY,
+    nazwa_producenta VARCHAR(60) NOT NULL UNIQUE,
+    kraj_pochodzenia VARCHAR(40)
+);
+
+CREATE TABLE stany_techniczne (
+    id_stanu SERIAL PRIMARY KEY,
+    nazwa_stanu VARCHAR(30) NOT NULL UNIQUE, -- np. 'Sprawny', 'W serwisie', 'Wymaga przeglądu', 'Wycofany'
+    czy_dostepny_do_wypozyczenia BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- ==========================================
+-- 2. GŁÓWNE ENCJE (WERSJA BAZOWA)
+-- ==========================================
+
+CREATE TABLE pracownicy (
+    id_pracownika SERIAL PRIMARY KEY,
+    imie VARCHAR(40) NOT NULL,
+    nazwisko VARCHAR(60) NOT NULL,
+    stanowisko VARCHAR(40) NOT NULL CHECK (stanowisko IN ('Kasjer', 'Serwisant', 'Administrator')),
+    login_systemowy VARCHAR(40) NOT NULL UNIQUE,
+    telefon VARCHAR(15) NOT NULL,
+    data_zatrudnienia DATE NOT NULL DEFAULT CURRENT_DATE,
+    aktywny BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE klienci (
+    id_klienta SERIAL PRIMARY KEY,
+    imie VARCHAR(40) NOT NULL,
+    nazwisko VARCHAR(60) NOT NULL,
+    pesel CHAR(11) NOT NULL UNIQUE CHECK (pesel ~ '^[0-9]{11}$'),
+    nr_dowodu VARCHAR(15) NOT NULL UNIQUE,
+    telefon VARCHAR(15) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE CHECK (email LIKE '%@%.%'),
+    adres_zamieszkania VARCHAR(150) NOT NULL,
+    data_rejestracji DATE NOT NULL DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE sprzet (
+    id_sprzetu SERIAL PRIMARY KEY,
+    id_kategorii INT NOT NULL REFERENCES kategorie_sprzetu(id_kategorii) ON UPDATE CASCADE,
+    id_producenta INT NOT NULL REFERENCES producenci(id_producenta) ON UPDATE CASCADE,
+    id_stanu INT NOT NULL REFERENCES stany_techniczne(id_stanu) ON UPDATE CASCADE,
+    model VARCHAR(80) NOT NULL,
+    numer_seryjny VARCHAR(50) NOT NULL UNIQUE,
+    cena_dobowa NUMERIC(8,2) NOT NULL CHECK (cena_dobowa > 0),
+    kaucja_zwrotna NUMERIC(8,2) NOT NULL CHECK (kaucja_zwrotna >= 0),
+    data_zakupu DATE NOT NULL,
+    data_ostatniego_przegladu DATE NOT NULL,
+    interwal_przegladu_dni INT NOT NULL DEFAULT 180 CHECK (interwal_przegladu_dni > 0)
+);
+
+CREATE TABLE wypozyczenia (
+    id_wypozyczenia SERIAL PRIMARY KEY,
+    id_klienta INT NOT NULL REFERENCES klienci(id_klienta) ON DELETE RESTRICT,
+    id_pracownika INT NOT NULL REFERENCES pracownicy(id_pracownika),
+    data_od DATE NOT NULL,
+    data_do DATE NOT NULL,
+    data_rzeczywistego_zwrotu DATE,
+    pobrana_kaucja NUMERIC(9,2) NOT NULL DEFAULT 0 CHECK (pobrana_kaucja >= 0),
+    naliczona_kara NUMERIC(9,2) NOT NULL DEFAULT 0 CHECK (naliczona_kara >= 0),
+    status_wypozyczenia VARCHAR(25) NOT NULL DEFAULT 'Aktywne'
+        CHECK (status_wypozyczenia IN ('Rezerwacja', 'Aktywne', 'Zakończone', 'Anulowane')),
+    CONSTRAINT chk_daty_wypozyczenia CHECK (data_do >= data_od),
+    CONSTRAINT chk_data_zwrotu CHECK (data_rzeczywistego_zwrotu IS NULL OR data_rzeczywistego_zwrotu >= data_od)
+);
+
+-- Tabela asocjacyjna N:M (Wypożyczenia <-> Sprzęt)
+CREATE TABLE pozycje_wypozyczenia (
+    id_wypozyczenia INT NOT NULL REFERENCES wypozyczenia(id_wypozyczenia) ON DELETE CASCADE,
+    id_sprzetu INT NOT NULL REFERENCES sprzet(id_sprzetu) ON DELETE RESTRICT,
+    stawka_dobowa_w_dniu_najmu NUMERIC(8,2) NOT NULL CHECK (stawka_dobowa_w_dniu_najmu > 0),
+    uwagi_przy_zwrocie VARCHAR(255),
+    PRIMARY KEY (id_wypozyczenia, id_sprzetu)
+);
+
+CREATE TABLE serwisy (
+    id_serwisu SERIAL PRIMARY KEY,
+    id_sprzetu INT NOT NULL REFERENCES sprzet(id_sprzetu) ON DELETE CASCADE,
+    id_pracownika INT NOT NULL REFERENCES pracownicy(id_pracownika),
+    data_przyjecia DATE NOT NULL DEFAULT CURRENT_DATE,
+    data_zakonczenia DATE,
+    typ_serwisu VARCHAR(30) NOT NULL CHECK (typ_serwisu IN ('Przegląd okresowy', 'Naprawa gwarancyjna', 'Naprawa uszkodzenia')),
+    opis_usterki TEXT NOT NULL,
+    koszt_serwisu NUMERIC(8,2) NOT NULL DEFAULT 0 CHECK (koszt_serwisu >= 0),
+    czy_wina_klienta BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT chk_daty_serwisu CHECK (data_zakonczenia IS NULL OR data_zakonczenia >= data_przyjecia)
+);
+
+-- ==========================================
+-- 3. ROZBUDOWA NA OCENĘ 5.0 (ZESTAWY PROMOCYJNE)
+-- ==========================================
+
+CREATE TABLE zestawy_promocyjne (
+    id_zestawu SERIAL PRIMARY KEY,
+    nazwa_zestawu VARCHAR(100) NOT NULL UNIQUE,
+    opis_zestawu TEXT,
+    cena_dobowa_pakietu NUMERIC(9,2) NOT NULL CHECK (cena_dobowa_pakietu > 0),
+    aktywny BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE elementy_zestawu (
+    id_zestawu INT NOT NULL REFERENCES zestawy_promocyjne(id_zestawu) ON DELETE CASCADE,
+    id_sprzetu INT NOT NULL REFERENCES sprzet(id_sprzetu) ON DELETE RESTRICT,
+    PRIMARY KEY (id_zestawu, id_sprzetu)
+);
+
+CREATE TABLE wypozyczenia_zestawow (
+    id_wypozyczenia INT NOT NULL REFERENCES wypozyczenia(id_wypozyczenia) ON DELETE CASCADE,
+    id_zestawu INT NOT NULL REFERENCES zestawy_promocyjne(id_zestawu) ON DELETE RESTRICT,
+    stawka_pakietu_w_dniu_najmu NUMERIC(9,2) NOT NULL CHECK (stawka_pakietu_w_dniu_najmu > 0),
+    PRIMARY KEY (id_wypozyczenia, id_zestawu)
+);
