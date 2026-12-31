@@ -1,6 +1,5 @@
--- ==========================================
--- 1. TABELE SŁOWNIKOWE
--- ==========================================
+-- Tabele słownikowe
+
 
 CREATE TABLE kategorie_sprzetu (
     id_kategorii SERIAL PRIMARY KEY,
@@ -20,9 +19,9 @@ CREATE TABLE stany_techniczne (
     czy_dostepny_do_wypozyczenia BOOLEAN NOT NULL DEFAULT TRUE
 );
 
--- ==========================================
--- 2. GŁÓWNE ENCJE (WERSJA BAZOWA)
--- ==========================================
+
+-- Główne encje
+
 
 CREATE TABLE pracownicy (
     id_pracownika SERIAL PRIMARY KEY,
@@ -76,7 +75,6 @@ CREATE TABLE wypozyczenia (
     CONSTRAINT chk_data_zwrotu CHECK (data_rzeczywistego_zwrotu IS NULL OR data_rzeczywistego_zwrotu >= data_od)
 );
 
--- Tabela asocjacyjna N:M (Wypożyczenia <-> Sprzęt)
 CREATE TABLE pozycje_wypozyczenia (
     id_wypozyczenia INT NOT NULL REFERENCES wypozyczenia(id_wypozyczenia) ON DELETE CASCADE,
     id_sprzetu INT NOT NULL REFERENCES sprzet(id_sprzetu) ON DELETE RESTRICT,
@@ -98,9 +96,7 @@ CREATE TABLE serwisy (
     CONSTRAINT chk_daty_serwisu CHECK (data_zakonczenia IS NULL OR data_zakonczenia >= data_przyjecia)
 );
 
--- ==========================================
--- 3. ROZBUDOWA NA OCENĘ 5.0 (ZESTAWY PROMOCYJNE)
--- ==========================================
+
 
 CREATE TABLE zestawy_promocyjne (
     id_zestawu SERIAL PRIMARY KEY,
@@ -122,3 +118,12 @@ CREATE TABLE wypozyczenia_zestawow (
     stawka_pakietu_w_dniu_najmu NUMERIC(9,2) NOT NULL CHECK (stawka_pakietu_w_dniu_najmu > 0),
     PRIMARY KEY (id_wypozyczenia, id_zestawu)
 );
+
+
+-- Indexy wydajnościowe
+
+
+CREATE INDEX idx_klienci_nazwisko ON klienci(nazwisko);
+CREATE INDEX idx_sprzet_model ON sprzet(model);
+CREATE INDEX idx_wypozyczenia_daty_status ON wypozyczenia(status_wypozyczenia, data_od, data_do);
+CREATE INDEX idx_serwisy_sprzet_data ON serwisy(id_sprzetu, data_zakonczenia);
